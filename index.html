@@ -568,7 +568,7 @@ function kitForm(k){curView='kitform';back.hidden=false;
 function home(){brand=null;curView='home';tabsEl.hidden=true;back.hidden=true;ttl.textContent='Equipos y servicios';
  const M=D.marcas.length?D.marcas:[{marca:'SANY',estado:'Activa'}];
  v.innerHTML='<div style="height:6px"></div>'+M.map(m=>{const on=/activ/i.test(m.estado||'')||D.equipos.some(e=>e.marca===m.marca);
-  return '<button class="brand '+(on?'on':'off')+'" '+(on?'data-b="'+esc(m.marca)+'"':'aria-disabled="true"')+'><b class="'+(m.marca==='BOBCAT'?'k':'r')+'">'+esc(m.marca)+'</b>'+(on?'':'<small>Próximamente</small>')+'</button>'}).join('')}
+  return '<button class="brand '+(on?'on':'off')+'" '+(on?'data-b="'+esc(m.marca)+'"':'aria-disabled="true"')+'><b class="r">'+esc(m.marca)+'</b>'+(on?'':'<small>Próximamente</small>')+'</button>'}).join('')}
 function render(){stack=[];if(!brand){home();return}tabsEl.hidden=false;({eq:list,bus:buscar,kits,rep:repuestos})[tab]();back.hidden=false}
 function rerender(){
  if(curView==='detail'&&curE){const e=D.equipos.find(x=>keyOf(x)===keyOf(curE));if(e){const y=v.scrollTop;detail(e,true);v.scrollTop=y;return}}
