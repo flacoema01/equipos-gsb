@@ -268,6 +268,8 @@ const keyOf=e=>e.serie||e.interno;
 const mbase=e=>String(e.modelo||'').toUpperCase().replace(/^SY/,'').trim().split(' ')[0];
 const mkey=e=>{const m=mbase(e);if(m==='215F')return /CHINA/i.test(e.modelo)?'215F CHINA':'215C';return m};
 const mkeys=e=>{const k=mkey(e),b=mbase(e);return (k===b||k==='215F CHINA')?[k]:[k,b]};
+const nk=x=>String(x||'').toUpperCase().replace(/\s+V\d+$/,'').replace(/^(SY|STG|STH|SW)/,'').replace(/[^A-Z0-9]/g,'');
+const mmatch=(e,x)=>{const r=nk(x);return !!r&&(mkeys(e).some(k=>nk(k)===r)||nk(e.modelo)===r)};
 const toHP=s=>String(s||'').replace(/(\d+(?:[.,]\d+)?)\s*kW/gi,(m,n)=>Math.round(parseFloat(n.replace(',','.'))*1.341)+' HP');
 let tab='eq',cat='TODOS',mod='TODOS',cli='TODOS',intr='TODOS',q='',stack=[],brand=null,curE=null,curView=null;
 /* ---------- códigos ---------- */
@@ -361,9 +363,9 @@ function planClick(ev){const b=ev.target.closest('button');if(!b||!curE)return;c
   save()}}
 /* ---------- datos técnicos ---------- */
 let teEdit=null,teMode=false,teAdd=false;
-function renderTech(box){const k=mkey(curE),R=D.tecnicos.filter(t=>String(t.MODELO).toUpperCase()===k);
+function renderTech(box){const R=D.tecnicos.filter(t=>mmatch(curE,t.MODELO)),k=R.length?String(R[0].MODELO).toUpperCase():mkey(curE);
  const secs=[];R.forEach(r=>{let s=secs.find(x=>x.t===r.SECCION);if(!s)secs.push(s={t:r.SECCION,it:[]});s.it.push(r)});
- let h='<div class="techhead"><b>'+esc(R.length?'SY'+k:curE.modelo)+'</b><button class="'+(teMode?'pri':'sec')+' small" data-te="mode">'+(teMode?'Listo':'✎ Editar')+'</button></div>';
+ let h='<div class="techhead"><b>'+esc(R.length?(/^\d/.test(k)?'SY'+k:k):curE.modelo)+'</b><button class="'+(teMode?'pri':'sec')+' small" data-te="mode">'+(teMode?'Listo':'✎ Editar')+'</button></div>';
  if(!R.length)h+='<div class="warn" style="margin-top:10px">Todavía no hay datos técnicos cargados para '+esc(curE.modelo)+'.</div>';
  if(teMode)h+='<p class="note">Tocá "Editar" en el dato que quieras corregir. Al guardar queda verificado.</p>';
  h+=secs.map(s=>'<h3>'+esc(s.t)+'</h3><div class="tech">'+s.it.map(r=>{const val=toHP(r.VALOR);
@@ -380,10 +382,10 @@ function techClick(ev){const t=ev.target.closest('[data-te]');if(!t)return;ev.st
  else if(act==='ok'){const val=document.getElementById('tein').value.trim();teEdit=null;call('saveTecnico',[id,val],renderPane);return}
  else if(act==='del'){call('deleteById',['DatosTecnicos',id],renderPane);return}
  else if(act==='addok'){const s=document.getElementById('tes').value.trim(),d=document.getElementById('ted').value.trim(),val=document.getElementById('tev').value.trim();
-  if(!s||!d){(s?document.getElementById('ted'):document.getElementById('tes')).focus();return}teAdd=false;call('addTecnico',[mkey(curE),s,d,val],renderPane);return}
+  if(!s||!d){(s?document.getElementById('ted'):document.getElementById('tes')).focus();return}teAdd=false;call('addTecnico',[((D.tecnicos.find(t=>mmatch(curE,t.MODELO))||{}).MODELO||mkey(curE)),s,d,val],renderPane);return}
  renderPane()}
 /* ---------- manuales y comentarios ---------- */
-function renderMan(box){const ks=mkeys(curE),L=D.manuales.filter(m=>ks.includes(String(m.MODELO).toUpperCase()));
+function renderMan(box){const L=D.manuales.filter(m=>mmatch(curE,m.MODELO));
  box.innerHTML=L.length?L.map(m=>'<a class="mrow" href="'+esc(m.LINK)+'" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>'+esc(m.TITULO)+'</b><small>'+esc(m.TIPO)+'</small></span><span class="go">↗</span></a>').join('')+'<p class="note">Se abren en Google Drive.</p>':'<div class="warn">No hay manuales cargados para '+esc(curE.modelo)+'.</div>'}
 function renderCom(box){const L=D.comentarios.filter(c=>c.SERIE===keyOf(curE)).slice().reverse();
  box.innerHTML='<div class="cform"><textarea id="cotx" rows="3" placeholder="Ej: se modificó soporte de filtro por ruptura"></textarea><button class="pri wide" data-co="add">Agregar comentario</button></div>'
