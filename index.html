@@ -200,7 +200,7 @@ const v=document.getElementById('view'),ttl=document.getElementById('ttl'),back=
 let D={equipos:[],consumibles:[],marcas:[],tecnicos:[],manuales:[],codigos:[],comentarios:[],plan:[]};
 function setData(r){
  D.marcas=(r.marcas||[]).map(m=>({marca:m.MARCA,estado:m.ESTADO}));
- D.equipos=(r.equipos||[]).map(e=>({marca:e.MARCA,serie:e.SERIE,modelo:e.MODELO,categoria:e.CATEGORIA,cliente:e.CLIENTE,responsable:e.RESPONSABLE,interno:e.INTERNO,servicio:e.SERVICIO,kit:e.KIT,fotos:e.LINK_FOTOS,obs:e.OBSERVACION}));
+ D.equipos=(r.equipos||[]).map(e=>({marca:e.MARCA,serie:e.SERIE,modelo:e.MODELO,categoria:e.CATEGORIA,cliente:e.CLIENTE,responsable:e.RESPONSABLE,interno:e.INTERNO,servicio:e.SERVICIO,kit:e.KIT,fotos:e.LINK_FOTOS,obs:e.OBSERVACION})).sort((x,y)=>String(x.modelo||'').localeCompare(String(y.modelo||''),'es',{numeric:true,sensitivity:'base'})||String(x.cliente||'').localeCompare(String(y.cliente||''),'es',{sensitivity:'base'})||String(x.serie||'').localeCompare(String(y.serie||'')));
  D.consumibles=(r.consumibles||[]).map(c=>({marca:c.MARCA,id:c.ID,kit:c.KIT,codigo:c.CODIGO,descripcion:c.DESCRIPCION,cantidad:c.CANTIDAD,alternativo:c.CODIGO_ALTERNATIVO}));
  D.tecnicos=r.tecnicos||[];D.manuales=r.manuales||[];D.codigos=r.codigos||[];D.comentarios=r.comentarios||[];D.plan=r.plan||[];
 }
