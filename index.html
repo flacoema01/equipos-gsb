@@ -539,9 +539,10 @@ function kitForm(k){curView='kitform';back.hidden=false;
  let rows=k?kitItems(k).map(c=>({codigo:c.codigo,descripcion:c.descripcion,cantidad:c.cantidad,alternativo:c.alternativo})):[{codigo:'',descripcion:'',cantidad:'1',alternativo:''}];
  const known={};D.consumibles.forEach(c=>{const key=String(c.codigo).toUpperCase();if(!known[key])known[key]=c});
  ttl.textContent=k?'Editar '+k:'Nuevo kit '+bname(brand);
- const head=k?'<p class="note" style="margin:0 0 6px">Kit <b>'+esc(k)+'</b> · '+D.equipos.filter(e=>e.kit===k).length+' equipos lo usan</p>'
-  :'<label>Modelo *<input name="kmod" list="dlkm" autocomplete="off" placeholder="Ej: 956H5"></label><datalist id="dlkm">'+mods.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
-  +'<label>Versión de servicio *<select name="kver">'+['V1','V2','V3','V4','V5','V6'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><p class="note" id="kprev" style="margin:0"></p>';
+ const kp=k?String(k).split(' | '):['',''],kv0=kp[1]||'V1',nEq=k?D.equipos.filter(e=>e.kit===k).length:0;
+ const head=(k?'<p class="note" style="margin:0 0 6px">Kit <b>'+esc(k)+'</b> · '+nEq+' equipos lo usan. Podés cambiarle el modelo o la versión.</p>':'')
+  +'<label>Modelo *<input name="kmod" list="dlkm" autocomplete="off" placeholder="Ej: 956H5" value="'+esc(kp[0])+'"></label><datalist id="dlkm">'+mods.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
+  +'<label>Versión de servicio *<select name="kver">'+[...new Set(['V1','V2','V3','V4','V5','V6',kv0])].map(x=>'<option'+(x===kv0?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><p class="note" id="kprev" style="margin:0"></p>';
  const rowH=(r,i)=>'<div class="kr" data-r="'+i+'"><div class="krh"><b>Consumible '+(i+1)+'</b><button class="cx" data-del="'+i+'" aria-label="Quitar">×</button></div>'
   +'<label>Código<input data-f="codigo" value="'+esc(r.codigo)+'" autocapitalize="characters" autocomplete="off" placeholder="Ej: RPSAN60307173"></label>'
   +'<label>Descripción<input data-f="descripcion" value="'+esc(r.descripcion)+'"></label>'
@@ -553,8 +554,10 @@ function kitForm(k){curView='kitform';back.hidden=false;
   +(k?'<button class="sec wide danger" id="kdel">Borrar kit</button>':'')+'</div>';
   const prev=()=>{const pv=v.querySelector('#kprev');if(!pv)return;const m=v.querySelector('[name=kmod]').value.trim(),ver=v.querySelector('[name=kver]').value;
    if(!m){pv.textContent='';return}const kn=kitName(m,ver),n=D.equipos.filter(e=>e.kit===kn).length,ex=kitItems(kn).length;
+   if(k&&kn===k){pv.innerHTML='Nombre del kit: <b>'+esc(k)+'</b>';return}
+   if(k){pv.innerHTML='Se va a renombrar a <b>'+esc(kn)+'</b>. Los '+nEq+' equipos que usan '+esc(k)+' pasan a usar el nombre nuevo.'+(ex?'<br><span style="color:#b3261e">Ya existe un kit '+esc(kn)+' ('+ex+' consumibles). Elegí otro modelo o versión.</span>':'');return}
    pv.innerHTML='Se guardará como <b>'+esc(kn)+'</b> · '+n+' equipos con ese modelo y versión'+(ex?'<br><span style="color:#b3261e">Ese kit ya existe ('+ex+' consumibles). Si guardás, se reemplaza.</span>':'')};
-  if(!k){v.querySelector('[name=kmod]').addEventListener('input',prev);v.querySelector('[name=kver]').addEventListener('change',prev)}
+  v.querySelector('[name=kmod]').addEventListener('input',prev);v.querySelector('[name=kver]').addEventListener('change',prev)
   v.querySelectorAll('#krows input').forEach(inp=>inp.addEventListener('input',()=>{const i=+inp.closest('.kr').dataset.r,f=inp.dataset.f;rows[i][f]=inp.value;
    if(f==='codigo'){const kc=known[inp.value.trim().toUpperCase()];if(kc){const d=inp.closest('.kr').querySelector('[data-f=descripcion]'),a=inp.closest('.kr').querySelector('[data-f=alternativo]');
     if(!d.value){d.value=kc.descripcion;rows[i].descripcion=kc.descripcion}if(!a.value&&kc.alternativo){a.value=kc.alternativo;rows[i].alternativo=kc.alternativo}}}}));
@@ -563,9 +566,11 @@ function kitForm(k){curView='kitform';back.hidden=false;
   v.querySelector('#kcan').addEventListener('click',()=>back.click());
   const kd=v.querySelector('#kdel');if(kd)kd.addEventListener('click',()=>{if(kd.dataset.c){call('saveKit',[brand,k,[]],()=>{stack.pop();kits()});return}kd.dataset.c='1';kd.textContent='Tocá de nuevo para borrar el kit';setTimeout(()=>{if(kd.isConnected){delete kd.dataset.c;kd.textContent='Borrar kit'}},4000)});
   v.querySelector('#kok').addEventListener('click',()=>{
-   let kn=k;if(!k){const m=v.querySelector('[name=kmod]').value.trim();if(!m){v.querySelector('[name=kmod]').focus();return}kn=kitName(m,v.querySelector('[name=kver]').value)}
+   const m=v.querySelector('[name=kmod]').value.trim();if(!m){v.querySelector('[name=kmod]').focus();return}const kn=kitName(m,v.querySelector('[name=kver]').value);
+   if(k&&kn!==k&&kitItems(kn).length){v.querySelector('[name=kmod]').focus();return}
    const out=rows.map(r=>({codigo:String(r.codigo).trim().toUpperCase(),descripcion:String(r.descripcion).trim().toUpperCase(),cantidad:String(r.cantidad).trim(),alternativo:String(r.alternativo||'').trim().toUpperCase()})).filter(r=>r.codigo||r.descripcion);
    if(!out.length){v.querySelector('#krows [data-f=codigo]').focus();return}
+   if(k&&kn!==k){call('renameKit',[brand,k,kn,out],()=>{stack.pop();stack.push(kits);kitDetail(kn)});return}
    call('saveKit',[brand,kn,out],()=>{stack.pop();stack.push(kits);kitDetail(kn)})});
   prev()};
  const keep=()=>{const m=v.querySelector('[name=kmod]'),ver=v.querySelector('[name=kver]'),mv=m&&m.value,vv=ver&&ver.value;draw();if(m){v.querySelector('[name=kmod]').value=mv;v.querySelector('[name=kver]').value=vv;v.querySelector('[name=kmod]').dispatchEvent(new Event('input'))}};
