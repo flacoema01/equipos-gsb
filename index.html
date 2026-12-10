@@ -452,7 +452,7 @@ function eqForm(e){curView='form';back.hidden=false;
  +f('Cliente','cliente',e&&e.cliente,'list="dll" autocomplete="off"')
  +f('Responsable','responsable',e&&e.responsable)
  +f('Interno','interno',e&&e.interno,'autocapitalize="characters"')
- +'<label>Versión de servicio<select name="servicio"><option value="">Sin asignar</option>'+['V1','V2','V3','V4','V5','V6'].map(x=>'<option'+(x===sv?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+ +'<label>Versión de servicio<select name="servicio"><option value="">Sin asignar</option>'+svOpts(mb).map(x=>'<option'+(x===sv?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'
  +f('Link de fotos','fotos',e&&e.fotos,'inputmode="url" placeholder="https://photos.app.goo.gl/..."')
  +'<label>Observación<textarea name="obs" rows="2">'+esc(e&&e.obs||'')+'</textarea></label>'
  +dl('dlm',uniq('modelo'))+dl('dlc',uniq('categoria'))+dl('dll',uniq('cliente'))
@@ -556,17 +556,18 @@ function kitDetail(k){curView='kit';curKit=k;ttl.textContent=k;back.hidden=false
  const eqs=D.equipos.filter(e=>e.kit===k),it=kitItems(k);
  v.innerHTML='<button class="sec wide" id="edkit" style="margin:4px 0 12px">✎ Editar kit</button>'+(it.length?grpd(it,c=>itemCard(c)):'<div class="warn">No hay consumibles cargados.</div>')+'<h3>Equipos con este kit</h3>'+eqs.map(eqRow).join('');v.scrollTop=0;
  document.getElementById('edkit').addEventListener('click',()=>{stack.push(()=>kitDetail(k));kitForm(k)})}
-const kitName=(modelo,ver)=>mkey({modelo})+' | '+ver;
+const svOpts=b=>b==='BOBCAT'?Array.from({length:12},(_,i)=>'Bobcat '+(i+1)):['V1','V2','V3','V4','V5','V6'];
+const kitName=(modelo,ver)=>brand==='BOBCAT'?'BOBCAT | '+String(ver).replace(/\D/g,''):mkey({modelo})+' | '+ver;
 function kitForm(k){curView='kitform';back.hidden=false;
  const mine=D.equipos.filter(x=>x.marca===brand);
  const mods=[...new Set(mine.map(x=>x.modelo).filter(Boolean))].sort();
  let rows=k?kitItems(k).map(c=>({codigo:c.codigo,descripcion:c.descripcion,cantidad:c.cantidad,alternativo:c.alternativo})):[{codigo:'',descripcion:'',cantidad:'1',alternativo:''}];
  const known={};D.consumibles.forEach(c=>{const key=String(c.codigo).toUpperCase();if(!known[key])known[key]=c});
  ttl.textContent=k?'Editar '+k:'Nuevo kit '+bname(brand);
- const kp=k?String(k).split(' | '):['',''],kv0=kp[1]||'V1',nEq=k?D.equipos.filter(e=>e.kit===k).length:0;
+ const kp=k?String(k).split(' | '):['',''],kv0=kp[1]||(brand==='BOBCAT'?'1':'V1'),nEq=k?D.equipos.filter(e=>e.kit===k).length:0;
  const head=(k?'<p class="note" style="margin:0 0 6px">Kit <b>'+esc(k)+'</b> · '+nEq+' equipos lo usan. Podés cambiarle el modelo o la versión.</p>':'')
-  +'<label>Modelo *<input name="kmod" list="dlkm" autocomplete="off" placeholder="Ej: 956H5" value="'+esc(kp[0])+'"></label><datalist id="dlkm">'+mods.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
-  +'<label>Versión de servicio *<select name="kver">'+[...new Set(['V1','V2','V3','V4','V5','V6',kv0])].map(x=>'<option'+(x===kv0?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><p class="note" id="kprev" style="margin:0"></p>';
+  +(brand==='BOBCAT'?'<input type="hidden" name="kmod" value="BOBCAT">':'<label>Modelo *<input name="kmod" list="dlkm" autocomplete="off" placeholder="Ej: 956H5" value="'+esc(kp[0])+'"></label><datalist id="dlkm">'+mods.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>')
+  +'<label>Versión de servicio *<select name="kver">'+(brand==='BOBCAT'?Array.from({length:12},(_,i)=>String(i+1)).map(x=>'<option value="'+x+'"'+(x===kv0?' selected':'')+'>Bobcat '+x+'</option>').join(''):[...new Set(['V1','V2','V3','V4','V5','V6',kv0])].map(x=>'<option'+(x===kv0?' selected':'')+'>'+esc(x)+'</option>').join(''))+'</select></label><p class="note" id="kprev" style="margin:0"></p>';
  const rowH=(r,i)=>'<div class="kr" data-r="'+i+'"><div class="krh"><b>Consumible '+(i+1)+'</b><button class="cx" data-del="'+i+'" aria-label="Quitar">×</button></div>'
   +'<label>Código<input data-f="codigo" value="'+esc(r.codigo)+'" autocapitalize="characters" autocomplete="off" placeholder="Ej: RPSAN60307173"></label>'
   +'<label>Descripción<input data-f="descripcion" value="'+esc(r.descripcion)+'"></label>'
