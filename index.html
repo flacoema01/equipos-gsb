@@ -587,7 +587,7 @@ function rerender(){
  ({list,bus:buscar,kits,rep:repuestos})[curView]?.()}
 v.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.b){brand=b.dataset.b;tab='eq';cat=mod=cli=intr='TODOS';q='';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.t==='eq'));render();return}
- if(b.dataset.i){const from=tab;stack.push(()=>({eq:list,bus:buscar,kits,rep:repuestos})[from]());detail(D.equipos[+b.dataset.i]);return}
+ if(b.dataset.i){const from=tab,cv=curView,ck=curKit,y=v.scrollTop;const re=cv==='kit'&&ck?()=>kitDetail(ck):()=>({eq:list,bus:buscar,kits,rep:repuestos})[from]();stack.push(()=>{re();v.scrollTop=y;requestAnimationFrame(()=>{v.scrollTop=y})});detail(D.equipos[+b.dataset.i]);return}
  if(b.dataset.k){stack.push(kits);kitDetail(b.dataset.k);return}
  if(b.dataset.ed&&curE){const e=curE;stack.push(()=>detail(e));eqForm(e);return}
  if(b.dataset.del&&curE){const e=curE,k=keyOf(e);confirmBox('¿Eliminar este equipo?','<b>'+esc(e.modelo||'')+' · '+esc(k)+'</b>'+(e.cliente?'<br>'+esc(e.cliente):'')+'<br><br>Se borran también sus comentarios y su plan actualizado. No se puede deshacer.','Eliminar',()=>call('deleteEquipo',[k],()=>{curE=null;const f=stack.pop();if(f)f();else list()},'Eliminando…'))}});
