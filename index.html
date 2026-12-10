@@ -668,7 +668,7 @@ function audDetail(id){const a=audOf(id);if(!a){audList();return}curAud=id;curVi
    +(x.ESTADO?'<span class="etag '+estCls(x.ESTADO)+'">'+esc(x.ESTADO)+'</span>':'<span class="etag">Sin revisar</span>')
    +(x.HOROMETRO?'<span class="es">Horómetro: '+esc(x.HOROMETRO)+' h</span>':'')
    +(x.OBSERVACION?'<span class="aobstx">'+esc(x.OBSERVACION)+'</span>':'')
-   +'</span>'+(x.LINK_FOTOS?'<span class="afl" title="Tiene fotos">📷</span>':'')+'<span class="ego">›</span></button>'}).join('')
+   +'</span><span class="ego">›</span></button>'}).join('')
   :'<div class="warn">Todavía no agregaste equipos.</div>')
  +'<div class="abtns"><button class="pri" id="apdf">📄 Compartir PDF</button><button class="sec" id="apdfd">⬇ Descargar PDF</button></div>'
  +(a.CIERRE?'<button class="sec wide" id="areop">Cerrada el '+esc(a.CIERRE)+' · Quitar cierre</button>':'<button class="sec wide" id="acie">✔ Cerrar auditoría (guarda la fecha de hoy)</button>')
@@ -690,7 +690,7 @@ function audPick(id){curView='audpick';ttl.textContent='Agregar de mis equipos';
  v.innerHTML='<input id="aq" type="search" placeholder="Buscar interno, modelo o cliente" autocomplete="off"><div id="apl"></div><div class="asticky"><button class="pri wide" id="apadd"></button></div>';
  v.scrollTop=0;const qi=document.getElementById('aq');qi.oninput=()=>{qq=qi.value;draw()};draw();
  document.getElementById('apadd').onclick=()=>{if(!sel.size){qi.focus();return}
-  const items=[...sel].map(k=>{const e=D.equipos.find(x=>keyOf(x)===k);return {ID:audId(),INTERNO:e.interno,SERIE:e.serie,MARCA:e.marca,MODELO:e.modelo,CATEGORIA:e.categoria,LINK_FOTOS:e.fotos||''}});
+  const items=[...sel].map(k=>{const e=D.equipos.find(x=>keyOf(x)===k);return {ID:audId(),INTERNO:e.interno,SERIE:e.serie,MARCA:e.marca,MODELO:e.modelo,CATEGORIA:e.categoria}});
   call('addAudEq',[id,items],()=>{stack.pop();audDetail(id)})}}
 function audManual(id){curView='audman';ttl.textContent='Agregar por interno';audRe=()=>audManual(id);const a=audOf(id)||{};
  const marcas=D.marcas.map(m=>m.MARCA||m.marca).filter(Boolean);
@@ -713,7 +713,7 @@ function audManual(id){curView='audman';ttl.textContent='Agregar por interno';au
  document.getElementById('amok').onclick=()=>{const t=q('int').value.trim().toUpperCase();if(!t){q('int').focus();return}
   if(audItems(id).some(x=>mkey2(x.INTERNO)===mkey2(t))){msg.innerHTML='<span style="color:#b3261e">Ese interno ya está en esta auditoría.</span>';return}
   const ex=D.equipos.find(e=>mkey2(e.interno)===mkey2(t));
-  if(ex){call('addAudEq',[id,[{ID:audId(),INTERNO:ex.interno,SERIE:ex.serie,MARCA:ex.marca,MODELO:ex.modelo,CATEGORIA:ex.categoria,LINK_FOTOS:ex.fotos||''}]],()=>{stack.pop();audDetail(id)});return}
+  if(ex){call('addAudEq',[id,[{ID:audId(),INTERNO:ex.interno,SERIE:ex.serie,MARCA:ex.marca,MODELO:ex.modelo,CATEGORIA:ex.categoria}]],()=>{stack.pop();audDetail(id)});return}
   if(!q('mar').value){q('mar').focus();return}if(!q('cat').value.trim()){q('cat').focus();return}
   const o={marca:q('mar').value,serie:q('ser').value.trim().toUpperCase(),modelo:q('mod').value.trim().toUpperCase(),categoria:q('cat').value.trim().toUpperCase(),cliente:q('cli').value.trim(),responsable:'',interno:t,servicio:'',fotos:'',obs:''};
   call('saveEquipo',['',o],()=>call('addAudEq',[id,[{ID:audId(),INTERNO:t,SERIE:o.serie,MARCA:o.marca,MODELO:o.modelo,CATEGORIA:o.categoria}]],()=>{stack.pop();audDetail(id)}))}}
