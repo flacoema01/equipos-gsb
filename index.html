@@ -190,6 +190,21 @@ html,body{height:100%}body{overflow:hidden}
 .kcard input{font:inherit;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .kcard button{font:inherit;font-weight:700;font-size:17px;padding:12px;border:0;border-radius:10px;background:var(--y);color:#1c1f23}
 .rsect{margin-top:22px}.rclr{margin-left:auto;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:2px 4px}
+.audb b{color:#1c1f23!important}.audb small{color:var(--mut)!important;font-size:13px}
+.adate{font-size:13px}.amod{font-size:13px;font-weight:600;color:var(--mut)}
+.etag.aok{background:#1f8a4c;color:#fff}.etag.aobs{background:#f5b800;color:#1c1f23}.etag.afs{background:#c4122f;color:#fff}
+.astat{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.astat span{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--line);color:var(--ink)}
+.astat .aok{background:#1f8a4c;color:#fff}.astat .aobs{background:#f5b800;color:#1c1f23}.astat .afs{background:#c4122f;color:#fff}
+.aobstx{font-size:13px;margin-top:6px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.abtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.flab{font-size:12px;font-weight:700;color:var(--mut)}
+.aest{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.aest button{font-size:13px;padding:10px 6px}
+.aest .aok.on{background:#1f8a4c;color:#fff;border-color:#1f8a4c}.aest .aobs.on{background:#f5b800;color:#1c1f23;border-color:#f5b800}.aest .afs.on{background:#c4122f;color:#fff;border-color:#c4122f}
+.apk{cursor:pointer}.apk input{width:22px;height:22px;accent-color:#f5b800;flex:none}.apk.on{border-color:#f5b800;box-shadow:0 0 0 2px #f5b800 inset}
+#aq{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:4px}
+.asticky{position:sticky;bottom:0;padding:8px 0 4px;background:linear-gradient(transparent,var(--bg) 30%)}
+.afl{font-size:20px;flex:none}.afot1{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.top{grid-template-columns:auto minmax(0,1fr) auto!important}.top b{max-width:none!important;padding:0 6px}
 </style></head><body>
 <div class="scr">
 <div class="top"><div class="nav1"><button class="back" id="back" hidden aria-label="Volver">← <span class="bk">Volver</span></button><button class="home" id="home" aria-label="Ir al inicio" title="Inicio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button></div><b id="ttl">Equipos y servicios</b><button class="rel" id="reload" aria-label="Actualizar">↻</button></div>
@@ -206,7 +221,7 @@ function setData(r){
  D.marcas=(r.marcas||[]).map(m=>({marca:m.MARCA,estado:m.ESTADO}));
  D.equipos=(r.equipos||[]).map(e=>({marca:e.MARCA,serie:e.SERIE,modelo:e.MODELO,categoria:e.CATEGORIA,cliente:e.CLIENTE,responsable:e.RESPONSABLE,interno:e.INTERNO,servicio:e.SERVICIO,kit:e.KIT,fotos:e.LINK_FOTOS,obs:e.OBSERVACION})).sort((x,y)=>String(x.modelo||'').localeCompare(String(y.modelo||''),'es',{numeric:true,sensitivity:'base'})||String(x.cliente||'').localeCompare(String(y.cliente||''),'es',{sensitivity:'base'})||String(x.serie||'').localeCompare(String(y.serie||'')));
  D.consumibles=(r.consumibles||[]).map(c=>({marca:c.MARCA,id:c.ID,kit:c.KIT,codigo:c.CODIGO,descripcion:c.DESCRIPCION,cantidad:c.CANTIDAD,alternativo:c.CODIGO_ALTERNATIVO}));
- D.tecnicos=r.tecnicos||[];D.manuales=r.manuales||[];D.codigos=r.codigos||[];D.comentarios=r.comentarios||[];D.plan=r.plan||[];
+ D.tecnicos=r.tecnicos||[];D.manuales=r.manuales||[];D.codigos=r.codigos||[];D.comentarios=r.comentarios||[];D.plan=r.plan||[];D.aud=r.auditorias||[];D.audEq=r.audEquipos||[];
 }
 /* ---------- servidor ---------- */
 let busy=0;
@@ -584,9 +599,11 @@ function kitForm(k){curView='kitform';back.hidden=false;
 function home(){brand=null;curView='home';tabsEl.hidden=true;back.hidden=true;ttl.textContent='Equipos y servicios';
  const M=D.marcas.length?D.marcas:[{marca:'SANY',estado:'Activa'}];
  v.innerHTML='<div style="height:6px"></div>'+M.map(m=>{const on=/activ/i.test(m.estado||'')||D.equipos.some(e=>e.marca===m.marca);
-  return '<button class="brand '+(on?'on':'off')+'" '+(on?'data-b="'+esc(m.marca)+'"':'aria-disabled="true"')+'><b class="r">'+esc(m.marca)+'</b>'+(on?'':'<small>Próximamente</small>')+'</button>'}).join('')}
+  return '<button class="brand '+(on?'on':'off')+'" '+(on?'data-b="'+esc(m.marca)+'"':'aria-disabled="true"')+'><b class="r">'+esc(m.marca)+'</b>'+(on?'':'<small>Próximamente</small>')+'</button>'}).join('')
+  +(()=>{const n=(D.aud||[]).filter(a=>!a.CIERRE).length;return '<button class="brand on audb" id="audbtn"><b>AUDITORÍA</b>'+(n?'<small>'+n+(n===1?' abierta':' abiertas')+'</small>':'')+'</button>'})()}
 function render(){stack=[];if(!brand){home();return}tabsEl.hidden=false;({eq:list,bus:buscar,kits,rep:repuestos})[tab]();back.hidden=false}
 function rerender(){
+ if(String(curView).startsWith('aud')){if((curView==='aud'||curView==='auddet')&&audRe)audRe();return}
  if(curView==='detail'&&curE){const e=D.equipos.find(x=>keyOf(x)===keyOf(curE));if(e){const y=v.scrollTop;detail(e,true);v.scrollTop=y;return}}
  if(curView==='kit'&&curKit){kitDetail(curKit);return}
  if(curView==='home'){home();return}
@@ -606,6 +623,127 @@ document.addEventListener('click',ev=>{const im=ev.target.closest('.pth');if(!im
  const sc=lb.querySelector('.lbs');sc.addEventListener('scroll',()=>{const i=Math.round(sc.scrollLeft/sc.clientWidth);const c=lb.querySelector('.lbc');if(c)c.textContent=(i+1)+' / '+L.length;lb.querySelectorAll('.lbn i').forEach((x,j)=>x.classList.toggle('on',j===i))});
  lb.addEventListener('click',e=>{if(e.target.closest('img'))return;lb.remove()});document.body.appendChild(lb)},true);
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-current',x===b));render()}));
+/* ---------- auditorías ---------- */
+const AUD_EST=['OK','Con observaciones','Fuera de servicio'];
+const AUD_PRE=[['PRM','MANITOU','PALA RETRO'],['MAS','SANY','MANIPULADOR SANY'],['MF','FARESIN','MANIPULADOR'],['PG','DINGLI','TIJERA'],['PH','HAULOTTE','TIJERA'],['PM','MANITOU','PLATAFORMA ARTICULADA'],['MM','MANITOU','MANIPULADOR'],['AM','MANITOU','AUTOELEVADOR']];
+let curAud=null,curAI=null,audRe=null;
+const audId=()=>Math.random().toString(16).slice(2,10);
+const hoyS=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const toISO=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
+const fromISO=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:''};
+const audOf=id=>D.aud.find(a=>a.ID===id);
+const audItems=id=>D.audEq.filter(x=>x.AUDITORIA===id);
+const estCls=e=>e==='OK'?'aok':e==='Fuera de servicio'?'afs':e?'aobs':'';
+const audSort=L=>L.slice().sort((a,b)=>toISO(b.FECHA).localeCompare(toISO(a.FECHA))||String(b.CREADA||'').localeCompare(String(a.CREADA||'')));
+const mkey2=x=>String(x||'').toUpperCase().replace(/\s+/g,'');
+function audGo(f){stack.push(audRe);f()}
+function audList(){curView='aud';curAud=null;tabsEl.hidden=true;back.hidden=false;ttl.textContent='Auditorías';audRe=audList;
+ const L=audSort(D.aud);
+ v.innerHTML='<button class="pri wide" id="audnew" style="margin:4px 0 6px">+ Nueva auditoría</button>'
+ +(L.length?'<div class="csect">Auditorías<span>'+L.length+'</span></div>'+L.map(a=>{const it=audItems(a.ID);
+  return '<button class="item audrow" data-aid="'+esc(a.ID)+'"><span class="badge adate">'+esc(String(a.FECHA||'').slice(0,5))+'</span><span class="emain"><span class="en">'+esc(a.CLIENTE||'Sin cliente')+'</span><span class="ec">'+esc(a.FECHA||'')+(a.RESPONSABLE?' · '+esc(a.RESPONSABLE):'')+'</span><span class="es">'+it.length+(it.length===1?' equipo':' equipos')+'</span>'+(a.CIERRE?'<span class="etag ok">Cerrada '+esc(a.CIERRE)+'</span>':'<span class="etag">Abierta</span>')+'</span><span class="ego">›</span></button>'}).join('')
+  :'<div class="warn" style="margin-top:14px">Todavía no hay auditorías. Tocá <b>+ Nueva auditoría</b> para empezar.</div>');
+ v.scrollTop=0;
+ document.getElementById('audnew').onclick=()=>audGo(()=>audForm(null))}
+function audForm(a){curView='audform';back.hidden=false;ttl.textContent=a?'Editar auditoría':'Nueva auditoría';audRe=()=>audForm(a);
+ const f=(lab,n,val,ex)=>'<label>'+lab+'<input name="'+n+'" value="'+esc(val||'')+'" '+(ex||'')+'></label>';
+ v.innerHTML='<div class="frm eqf">'+f('Cliente o lugar *','cli',a&&a.CLIENTE,'autocomplete="off" placeholder="Ej: Obra ruta 14 - Paraná"')
+ +'<label>Fecha *<input type="date" name="fec" value="'+esc(a?toISO(a.FECHA):toISO(hoyS()))+'"></label>'
+ +f('Responsable *','res',a&&a.RESPONSABLE,'autocomplete="off"')+f('Ayudante (opcional)','ayu',a&&a.AYUDANTE,'autocomplete="off"')
+ +'<div class="row"><button class="pri" id="afok">Guardar</button><button class="sec" id="afcan">Cancelar</button></div></div>';
+ v.scrollTop=0;const q=n=>v.querySelector('[name='+n+']');if(!a)q('cli').focus();
+ document.getElementById('afcan').onclick=()=>back.click();
+ document.getElementById('afok').onclick=()=>{const o={ID:a?a.ID:audId(),CLIENTE:q('cli').value.trim(),FECHA:fromISO(q('fec').value),RESPONSABLE:q('res').value.trim(),AYUDANTE:q('ayu').value.trim()};
+  if(!o.CLIENTE){q('cli').focus();return}if(!o.FECHA){q('fec').focus();return}if(!o.RESPONSABLE){q('res').focus();return}
+  call('saveAud',[o],()=>{if(a)stack.pop();audDetail(o.ID)})}}
+function audDetail(id){const a=audOf(id);if(!a){audList();return}curAud=id;curView='auddet';back.hidden=false;ttl.textContent=a.CLIENTE||'Auditoría';audRe=()=>audDetail(id);
+ const it=audItems(id),cnt=k=>it.filter(x=>x.ESTADO===k).length,sinE=it.filter(x=>!x.ESTADO).length;
+ const rows=[['Cliente / lugar',a.CLIENTE],['Fecha',a.FECHA],['Responsable',a.RESPONSABLE],['Ayudante',a.AYUDANTE],['Cierre',a.CIERRE]].filter(r=>r[1]);
+ v.innerHTML='<div class="kv">'+rows.map(r=>'<div><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div>'
+ +'<div class="astat"><span class="aok">'+cnt('OK')+' OK</span><span class="aobs">'+cnt('Con observaciones')+' con obs.</span><span class="afs">'+cnt('Fuera de servicio')+' fuera de serv.</span>'+(sinE?'<span>'+sinE+' sin revisar</span>':'')+'</div>'
+ +'<div class="row" style="margin-top:12px"><button class="pri" id="apick">+ De mis equipos</button><button class="pri" id="aman">+ Por interno</button></div>'
+ +'<div class="csect">Equipos<span>'+it.length+'</span></div>'
+ +(it.length?it.map(x=>{
+   return '<button class="item audit" data-ait="'+esc(x.ID)+'"><span class="emain"><span class="en">'+esc(x.INTERNO||x.SERIE)+'<small class="amod"> '+esc([x.MODELO,x.MARCA].filter(Boolean).join(' · '))+'</small></span>'
+   +(x.ESTADO?'<span class="etag '+estCls(x.ESTADO)+'">'+esc(x.ESTADO)+'</span>':'<span class="etag">Sin revisar</span>')
+   +(x.HOROMETRO?'<span class="es">Horómetro: '+esc(x.HOROMETRO)+' h</span>':'')
+   +(x.OBSERVACION?'<span class="aobstx">'+esc(x.OBSERVACION)+'</span>':'')
+   +'</span>'+(x.LINK_FOTOS?'<span class="afl" title="Tiene fotos">📷</span>':'')+'<span class="ego">›</span></button>'}).join('')
+  :'<div class="warn">Todavía no agregaste equipos.</div>')
+ +'<div class="abtns"><button class="pri" id="apdf">📄 Compartir PDF</button><button class="sec" id="apdfd">⬇ Descargar PDF</button></div>'
+ +(a.CIERRE?'<button class="sec wide" id="areop">Cerrada el '+esc(a.CIERRE)+' · Quitar cierre</button>':'<button class="sec wide" id="acie">✔ Cerrar auditoría (guarda la fecha de hoy)</button>')
+ +'<div class="row"><button class="sec" id="aed">✎ Editar datos</button><button class="sec danger" id="adel">🗑 Borrar</button></div>';
+ const $=i=>document.getElementById(i);
+ $('apick').onclick=()=>audGo(()=>audPick(id));$('aman').onclick=()=>audGo(()=>audManual(id));
+ $('aed').onclick=()=>audGo(()=>audForm(a));
+ $('adel').onclick=()=>confirmBox('¿Borrar esta auditoría?','<b>'+esc(a.CLIENTE)+' · '+esc(a.FECHA)+'</b><br>'+it.length+' equipos con sus observaciones. No se puede deshacer.','Borrar',()=>call('deleteAud',[id],()=>{const f=stack.pop();if(f)f();else audList()},'Borrando…'));
+ if($('acie'))$('acie').onclick=()=>call('closeAud',[id,hoyS()],()=>audDetail(id));
+ if($('areop'))$('areop').onclick=()=>call('closeAud',[id,''],()=>audDetail(id));
+ $('apdf').onclick=()=>audPdf(id,true);$('apdfd').onclick=()=>audPdf(id,false)}
+function audPick(id){curView='audpick';ttl.textContent='Agregar de mis equipos';audRe=()=>audPick(id);
+ const ya=new Set(audItems(id).map(x=>mkey2(x.INTERNO)));const sel=new Set();let qq='';
+ const pool=D.equipos.filter(e=>e.interno&&!ya.has(mkey2(e.interno))).sort((a,b)=>String(a.interno).localeCompare(String(b.interno),'es',{numeric:true}));
+ const draw=()=>{const t=qq.toLowerCase(),L=pool.filter(e=>!t||[e.interno,e.modelo,e.cliente,e.marca,e.serie].join(' ').toLowerCase().includes(t));
+  document.getElementById('apl').innerHTML=L.length?L.map(e=>{const k=keyOf(e);return '<label class="item apk'+(sel.has(k)?' on':'')+'"><input type="checkbox" data-pk="'+esc(k)+'"'+(sel.has(k)?' checked':'')+'><span class="emain"><span class="en">'+esc(e.interno)+'<small class="amod"> '+esc([e.modelo,e.marca].filter(Boolean).join(' · '))+'</small></span><span class="ec">'+esc(e.cliente||'Sin cliente')+'</span></span></label>'}).join(''):'<div class="warn">No hay equipos con interno que coincidan.</div>';
+  document.getElementById('apadd').textContent=sel.size?'Agregar '+sel.size+(sel.size===1?' equipo':' equipos'):'Marcá los equipos';
+  document.querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.pk):sel.delete(c.dataset.pk);draw()})};
+ v.innerHTML='<input id="aq" type="search" placeholder="Buscar interno, modelo o cliente" autocomplete="off"><div id="apl"></div><div class="asticky"><button class="pri wide" id="apadd"></button></div>';
+ v.scrollTop=0;const qi=document.getElementById('aq');qi.oninput=()=>{qq=qi.value;draw()};draw();
+ document.getElementById('apadd').onclick=()=>{if(!sel.size){qi.focus();return}
+  const items=[...sel].map(k=>{const e=D.equipos.find(x=>keyOf(x)===k);return {ID:audId(),INTERNO:e.interno,SERIE:e.serie,MARCA:e.marca,MODELO:e.modelo,CATEGORIA:e.categoria,LINK_FOTOS:e.fotos||''}});
+  call('addAudEq',[id,items],()=>{stack.pop();audDetail(id)})}}
+function audManual(id){curView='audman';ttl.textContent='Agregar por interno';audRe=()=>audManual(id);const a=audOf(id)||{};
+ const marcas=D.marcas.map(m=>m.MARCA||m.marca).filter(Boolean);
+ v.innerHTML='<div class="frm eqf"><label>Interno *<input name="int" autocapitalize="characters" autocomplete="off" placeholder="Ej: MAS031"></label><p class="note" id="amsg" style="margin:0"></p>'
+ +'<label>Marca *<select name="mar"><option value="">Elegí la marca</option>'+marcas.map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label>'
+ +'<label>Categoría *<input name="cat" list="dlac" autocomplete="off"></label><datalist id="dlac"></datalist>'
+ +'<label>Modelo<input name="mod" list="dlam" autocomplete="off"></label><datalist id="dlam"></datalist>'
+ +'<label>Serie (opcional)<input name="ser" autocapitalize="characters" autocomplete="off"></label>'
+ +'<label>Cliente<input name="cli" value="'+esc(a.CLIENTE||'')+'" autocomplete="off"></label>'
+ +'<p class="note" style="margin:0">El equipo también se agrega a la lista de su marca y categoría.</p>'
+ +'<div class="row"><button class="pri" id="amok">Agregar</button><button class="sec" id="amcan">Cancelar</button></div></div>';
+ v.scrollTop=0;const q=n=>v.querySelector('[name='+n+']'),msg=document.getElementById('amsg');q('int').focus();
+ const fill=()=>{const mb=q('mar').value,mine=D.equipos.filter(e=>e.marca===mb);const u=k=>[...new Set(mine.map(e=>e[k]).filter(Boolean))].sort();
+  document.getElementById('dlac').innerHTML=u('categoria').map(x=>'<option value="'+esc(x)+'">').join('');document.getElementById('dlam').innerHTML=u('modelo').map(x=>'<option value="'+esc(x)+'">').join('')};
+ q('int').oninput=()=>{const t=q('int').value.trim().toUpperCase();const ex=D.equipos.find(e=>mkey2(e.interno)===mkey2(t));
+  if(ex){msg.innerHTML='Ya está cargado: <b>'+esc([ex.modelo,ex.marca,ex.cliente].filter(Boolean).join(' · '))+'</b>. Se agrega ese.';return}msg.textContent='';
+  const p=AUD_PRE.find(x=>t.startsWith(x[0]));if(p){if(!q('mar').dataset.t){q('mar').value=p[1];fill()}if(!q('cat').dataset.t){const mine=D.equipos.filter(e=>e.marca===p[1]);const c=[...new Set(mine.map(e=>e.categoria))].find(c=>String(c||'').toUpperCase().includes(p[2].split(' ')[0]));q('cat').value=c||p[2]}}};
+ q('mar').onchange=()=>{q('mar').dataset.t=1;fill()};q('cat').oninput=()=>{q('cat').dataset.t=1};
+ document.getElementById('amcan').onclick=()=>back.click();
+ document.getElementById('amok').onclick=()=>{const t=q('int').value.trim().toUpperCase();if(!t){q('int').focus();return}
+  if(audItems(id).some(x=>mkey2(x.INTERNO)===mkey2(t))){msg.innerHTML='<span style="color:#b3261e">Ese interno ya está en esta auditoría.</span>';return}
+  const ex=D.equipos.find(e=>mkey2(e.interno)===mkey2(t));
+  if(ex){call('addAudEq',[id,[{ID:audId(),INTERNO:ex.interno,SERIE:ex.serie,MARCA:ex.marca,MODELO:ex.modelo,CATEGORIA:ex.categoria,LINK_FOTOS:ex.fotos||''}]],()=>{stack.pop();audDetail(id)});return}
+  if(!q('mar').value){q('mar').focus();return}if(!q('cat').value.trim()){q('cat').focus();return}
+  const o={marca:q('mar').value,serie:q('ser').value.trim().toUpperCase(),modelo:q('mod').value.trim().toUpperCase(),categoria:q('cat').value.trim().toUpperCase(),cliente:q('cli').value.trim(),responsable:'',interno:t,servicio:'',fotos:'',obs:''};
+  call('saveEquipo',['',o],()=>call('addAudEq',[id,[{ID:audId(),INTERNO:t,SERIE:o.serie,MARCA:o.marca,MODELO:o.modelo,CATEGORIA:o.categoria}]],()=>{stack.pop();audDetail(id)}))}}
+function audItem(iid){const x=D.audEq.find(z=>z.ID===iid);if(!x){audDetail(curAud);return}curAI=iid;curView='audit';ttl.textContent=x.INTERNO||x.SERIE;audRe=()=>audItem(iid);
+ let est=x.ESTADO||'';
+ v.innerHTML='<div class="kv"><div><span>Interno</span><b>'+esc(x.INTERNO||'')+'</b></div>'+[['Marca',x.MARCA],['Modelo',x.MODELO],['Categoría',x.CATEGORIA],['Serie',x.SERIE]].filter(r=>r[1]).map(r=>'<div><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div>'
+ +(x.LINK_FOTOS?'<a class="sec wide afot1" href="'+esc(x.LINK_FOTOS)+'" target="_blank" rel="noopener">📷 Ver fotos ↗</a>':'')
+ +'<div class="frm eqf"><span class="flab">Estado</span><div class="aest">'+AUD_EST.map(e=>'<button class="sec '+estCls(e)+(e===est?' on':'')+'" data-est="'+esc(e)+'">'+esc(e)+'</button>').join('')+'</div>'
+ +'<label>Horómetro (h)<input name="hor" inputmode="decimal" value="'+esc(x.HOROMETRO||'')+'" placeholder="Ej: 4520"></label>'
+ +'<label>Observaciones<textarea name="obs" rows="4" placeholder="Lo que encontraste en el equipo">'+esc(x.OBSERVACION||'')+'</textarea></label>'
+ +'<label>Link de fotos<input name="lnk" inputmode="url" value="'+esc(x.LINK_FOTOS||'')+'" placeholder="https://photos.app.goo.gl/..."></label>'
+ +'<div class="row"><button class="pri" id="aiok">Guardar</button><button class="sec" id="aican">Cancelar</button></div></div>'
+ +'<button class="sec wide danger" id="aidel">Quitar de la auditoría</button>';
+ v.scrollTop=0;const q=n=>v.querySelector('[name='+n+']');
+ v.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{est=est===b.dataset.est?'':b.dataset.est;v.querySelectorAll('[data-est]').forEach(z=>z.classList.toggle('on',z.dataset.est===est))});
+ document.getElementById('aican').onclick=()=>back.click();
+ document.getElementById('aiok').onclick=()=>call('saveAudEq',[{ID:iid,ESTADO:est,HOROMETRO:q('hor').value.trim(),OBSERVACION:q('obs').value.trim(),LINK_FOTOS:q('lnk').value.trim()}],()=>{stack.pop();audDetail(curAud)});
+ document.getElementById('aidel').onclick=()=>confirmBox('¿Quitar '+esc(x.INTERNO)+' de la auditoría?','Se borran su estado, horómetro y observaciones de esta auditoría. El equipo sigue en su marca.','Quitar',()=>call('delAudEq',[iid],()=>{stack.pop();audDetail(curAud)}))}
+function audPdf(id,share){const a=audOf(id);show('Armando el PDF…');
+ srv('audPdf',[id]).then(r=>{hide();const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const f=new File([u],r.name,{type:'application/pdf'});
+  if(share&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:r.name}).catch(()=>{});return}
+  const url=URL.createObjectURL(f),l=document.createElement('a');l.href=url;l.download=r.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  if(share){show('Tu navegador no deja compartir directo: se descargó el PDF',true);setTimeout(hide,4000)}})
+ .catch(e=>{show('No se pudo armar el PDF: '+(e&&e.message||e),true);setTimeout(hide,5000)})}
+v.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.id==='audbtn'){stack=[];brand=null;audList();return}
+ if(b.dataset.aid){audGo(()=>audDetail(b.dataset.aid));return}
+ if(b.dataset.ait){audGo(()=>audItem(b.dataset.ait));return}});
+
 home();load(true);
 if(!GAS&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
