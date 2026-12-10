@@ -452,7 +452,7 @@ function eqForm(e){curView='form';back.hidden=false;
  +f('Cliente','cliente',e&&e.cliente,'list="dll" autocomplete="off"')
  +f('Responsable','responsable',e&&e.responsable)
  +f('Interno','interno',e&&e.interno,'autocapitalize="characters"')
- +'<label>Versión de servicio<select name="servicio"><option value="">Sin asignar</option>'+['V1','V2','V3','V4','V5','V6'].map(x=>'<option'+(x===sv?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+ +'<label>Versión de servicio<select name="servicio"><option value="">Sin asignar</option>'+['V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12'].map(x=>'<option'+(x===sv?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'
  +f('Link de fotos','fotos',e&&e.fotos,'inputmode="url" placeholder="https://photos.app.goo.gl/..."')
  +'<label>Observación<textarea name="obs" rows="2">'+esc(e&&e.obs||'')+'</textarea></label>'
  +dl('dlm',uniq('modelo'))+dl('dlc',uniq('categoria'))+dl('dll',uniq('cliente'))
@@ -566,7 +566,7 @@ function kitForm(k){curView='kitform';back.hidden=false;
  const kp=k?String(k).split(' | '):['',''],kv0=kp[1]||'V1',nEq=k?D.equipos.filter(e=>e.kit===k).length:0;
  const head=(k?'<p class="note" style="margin:0 0 6px">Kit <b>'+esc(k)+'</b> · '+nEq+' equipos lo usan. Podés cambiarle el modelo o la versión.</p>':'')
   +'<label>Modelo *<input name="kmod" list="dlkm" autocomplete="off" placeholder="Ej: 956H5" value="'+esc(kp[0])+'"></label><datalist id="dlkm">'+mods.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
-  +'<label>Versión de servicio *<select name="kver">'+[...new Set(['V1','V2','V3','V4','V5','V6',kv0])].map(x=>'<option'+(x===kv0?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><p class="note" id="kprev" style="margin:0"></p>';
+  +'<label>Versión de servicio *<select name="kver">'+[...new Set(['V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12',kv0])].map(x=>'<option'+(x===kv0?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><p class="note" id="kprev" style="margin:0"></p>';
  const rowH=(r,i)=>'<div class="kr" data-r="'+i+'"><div class="krh"><b>Consumible '+(i+1)+'</b><button class="cx" data-del="'+i+'" aria-label="Quitar">×</button></div>'
   +'<label>Código<input data-f="codigo" value="'+esc(r.codigo)+'" autocapitalize="characters" autocomplete="off" placeholder="Ej: RPSAN60307173"></label>'
   +'<label>Descripción<input data-f="descripcion" value="'+esc(r.descripcion)+'"></label>'
