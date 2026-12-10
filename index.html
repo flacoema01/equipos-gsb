@@ -25,6 +25,9 @@ h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 8px;font-stretch:1
 .top{background:var(--y);color:#1c1f23;padding:18px 18px 14px;display:flex;align-items:center;gap:10px}
 .top{display:grid!important;grid-template-columns:1fr auto 1fr}.top b{font-size:19px;font-stretch:115%;font-weight:800;grid-column:2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:62vw}.top .back{grid-column:1;justify-self:start}.top .rel{grid-column:3;justify-self:end}
 .back{background:none;border:0;font:inherit;font-size:22px;height:44px;padding:0 6px;display:flex;align-items:center;gap:4px;white-space:nowrap;margin:-10px 0 -10px -10px;cursor:pointer;color:inherit}
+.top .nav1{grid-column:1;justify-self:start;display:flex;align-items:center;gap:6px;margin-left:-10px}.top .nav1 .back{margin:-10px 0}
+.home{background:none;border:1.5px solid rgba(28,31,35,.45);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;padding:0;color:inherit;cursor:pointer;flex:none}.home:active{background:rgba(28,31,35,.1)}
+#back[hidden]+.home{display:none}
 .body{flex:1;overflow-y:auto;padding:14px}
 .tabs{display:flex;border-top:1px solid var(--line);background:var(--card)}
 .tabs button{flex:1;background:none;border:0;font:inherit;font-size:13px;padding:10px 4px 12px;color:var(--mut);cursor:pointer;min-height:56px}
@@ -188,7 +191,7 @@ html,body{height:100%}body{overflow:hidden}
 .kcard button{font:inherit;font-weight:700;font-size:17px;padding:12px;border:0;border-radius:10px;background:var(--y);color:#1c1f23}
 </style></head><body>
 <div class="scr">
-<div class="top"><button class="back" id="back" hidden aria-label="Volver">← <span class="bk">Volver</span></button><b id="ttl">Equipos y servicios</b><button class="rel" id="reload" aria-label="Actualizar">↻</button></div>
+<div class="top"><div class="nav1"><button class="back" id="back" hidden aria-label="Volver">← <span class="bk">Volver</span></button><button class="home" id="home" aria-label="Ir al inicio" title="Inicio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button></div><b id="ttl">Equipos y servicios</b><button class="rel" id="reload" aria-label="Actualizar">↻</button></div>
 <div class="body" id="view"></div>
 <nav class="tabs" id="tabs" hidden><button data-t="eq" aria-current="true">Equipos</button><button data-t="kits">Kits</button><button data-t="rep">Repuestos</button></nav>
 </div>
@@ -584,6 +587,7 @@ v.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return
  if(b.dataset.ed&&curE){const e=curE;stack.push(()=>detail(e));eqForm(e);return}
  if(b.dataset.del&&curE){const e=curE,k=keyOf(e);confirmBox('¿Eliminar este equipo?','<b>'+esc(e.modelo||'')+' · '+esc(k)+'</b>'+(e.cliente?'<br>'+esc(e.cliente):'')+'<br><br>Se borran también sus comentarios y su plan actualizado. No se puede deshacer.','Eliminar',()=>call('deleteEquipo',[k],()=>{curE=null;const f=stack.pop();if(f)f();else list()},'Eliminando…'))}});
 function confirmBox(t,html,ok,cb){const o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="cbx"><h3>'+t+'</h3><p>'+html+'</p><div class="row"><button class="sec" id="cno">Cancelar</button><button class="pri dangerp" id="cok">'+ok+'</button></div></div>';document.body.appendChild(o);o.addEventListener('click',ev=>{if(ev.target===o||ev.target.id==='cno')o.remove();if(ev.target.id==='cok'){o.remove();cb()}})}
+document.getElementById('home').addEventListener('click',()=>{curE=null;brand=null;render()});
 back.addEventListener('click',()=>{const f=stack.pop();if(f){f();back.hidden=false}else{brand=null;render()}});
 rel.addEventListener('click',()=>load(false));
 document.addEventListener('click',ev=>{const im=ev.target.closest('.pth');if(!im)return;ev.stopPropagation();const L=fotoList(im.dataset.fk);if(!L.length)return;const d=im.closest('.cons').querySelector('.dd');const lb=document.createElement('div');lb.id='lb';
