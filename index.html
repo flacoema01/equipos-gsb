@@ -297,7 +297,7 @@ const nk=x=>String(x||'').toUpperCase().replace(/\s+V\d+$/,'').replace(/^(SY|STG
 const mmatch=(e,x)=>{const r=nk(x);return !!r&&(mkeys(e).some(k=>nk(k)===r)||nk(e.modelo)===r)};
 const toHP=s=>String(s||'').replace(/(\d+(?:[.,]\d+)?)\s*kW/gi,(m,n)=>Math.round(parseFloat(n.replace(',','.'))*1.341)+' HP');
 let sz=null;
-const SIZES={'EXCAVADORA':[['MINIEXCAVADORAS','Hasta 10 t',n=>n<100],['EXCAVADORAS MEDIANAS','De 10 a 30 t',n=>n>=100&&n<300],['EXCAVADORAS GRANDES','Más de 30 t',n=>n>=300&&n<9999]]};
+const SIZES={'EXCAVADORA':[['MINIEXCAVADORAS','Hasta 10 t',n=>n<100],['EXCAVADORAS MEDIANAS','De 10 a 30 t',n=>n>=100&&n<300],['EXCAVADORAS GRANDES','Más de 30 t',n=>n>=300&&n<9999]],'CARGADORA FRONTAL':[['CARGADORAS CHICAS','Balde 2 m³',n=>n<950],['CARGADORAS MEDIANAS','Balde 3 m³',n=>n>=950&&n<970],['CARGADORAS GRANDES','Balde 5 m³',n=>n>=970&&n<9999]]};
 let tab='eq',cat='TODOS',mod='TODOS',cli='TODOS',intr='TODOS',q='',stack=[],brand=null,curE=null,curView=null;
 /* ---------- códigos ---------- */
 let codeMode=false,codeAdd=null;
