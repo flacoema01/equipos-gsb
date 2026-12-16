@@ -563,7 +563,7 @@ function repuestos(){curView='rep';
  qi.addEventListener('input',go);go();qi.focus()}
 function kits(){curView='kits';
  ttl.textContent=bname(brand)+' · Kits';back.hidden=false;
- const ks=[...new Set(D.consumibles.filter(c=>c.marca===brand).map(c=>c.kit).filter(Boolean))];
+ const kc=(a,b)=>{const[ma,va]=String(a).split(' | '),[mb,vb]=String(b).split(' | ');return ma.localeCompare(mb,'es',{numeric:true,sensitivity:'base'})||String(va||'').localeCompare(String(vb||''),'es',{numeric:true})};const ks=[...new Set(D.consumibles.filter(c=>c.marca===brand).map(c=>c.kit).filter(Boolean))].sort(kc);
  v.innerHTML='<button class="sec wide" id="addkit" style="margin:4px 0 12px">+ Nuevo kit</button>'+(ks.length?ks.map(k=>{const n=D.equipos.filter(e=>e.kit===k).length;return '<button class="item" data-k="'+esc(k)+'"><span class="badge">'+esc(k.split(' | ')[1]||'')+'</span><span><div class="t">'+esc(k)+'</div><div class="s">'+kitItems(k).length+' consumibles · '+n+' equipos</div></span></button>'}).join(''):'<div class="warn">Todavía no hay kits cargados para '+esc(bname(brand))+'.</div>');
  document.getElementById('addkit').addEventListener('click',()=>{stack.push(kits);kitForm(null)})}
 let curKit=null;
