@@ -211,6 +211,9 @@ html,body{height:100%}body{overflow:hidden}
 .hlogo{display:block;height:44px;width:auto;max-width:100%;margin:0 auto}
 :root{color-scheme:dark!important;--bg:#000;--ink:#fff;--mut:#fff;--card:#16181b;--line:#2c3036}html,body{background:#000!important}::placeholder{color:#fff!important;opacity:1!important}.brand small{color:#3a3f45!important}.scr{background:#000!important}
 .top{background:#000!important;color:#fff!important;border-bottom:4px solid #c01b1d}.top .home{border-color:rgba(255,255,255,.55)}.top .home:active{background:rgba(255,255,255,.12)}
+.aggrp{border:2px solid #c4122f;border-radius:14px;padding:2px 10px 10px;margin-top:10px}.aggh{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:inherit;font:inherit;font-weight:800;font-size:16px;padding:10px 2px 2px;cursor:pointer}.aggh small{font-weight:400;color:var(--mut)}
+.agq span{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.agq small{font-size:12px;color:var(--mut)}.agc{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;color:var(--ink)!important}.agq div>b{font-size:17px;white-space:nowrap}
+.agpl{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer}.apk input.aghr{width:100px!important;height:40px!important;flex:none;font-size:15px;padding:8px;border-radius:10px;appearance:auto;accent-color:auto}.agtot{border:2px solid #f5b800}
 </style></head><body>
 <div class="scr">
 <div class="top"><div class="nav1"><button class="back" id="back" hidden aria-label="Volver">← <span class="bk">Volver</span></button><button class="home" id="home" aria-label="Ir al inicio" title="Inicio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button></div><b id="ttl">Equipos y servicios</b><button class="rel" id="reload" aria-label="Actualizar">↻</button></div>
@@ -769,16 +772,34 @@ function agGo(f){stack.push(agRe);f()}
 const agOf=id=>(D.ag||[]).find(a=>a.ID===id);
 const agItems=id=>(D.agEq||[]).filter(x=>x.AGENDA===id);
 const hnum=x=>{const n=parseFloat(String(x||'').replace(/\./g,'').replace(',','.'));return isFinite(n)?n:NaN};
+const qnum=x=>{const n=parseFloat(String(x||'').replace(',','.'));return isFinite(n)?n:0};
 const fmtH=n=>Math.round(n).toLocaleString('es-AR');
+const fmtQ=n=>(Math.round(n*100)/100).toLocaleString('es-AR');
+const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'');
 function agSvc(h){const n=Math.floor(h/250)*250+250;const t=n%1000===0?1000:n%500===0?500:n%1000===250?250:750;return{t,a:n,f:n-h}}
 const agSortL=L=>L.slice().sort((a,b)=>String(toISO(b.DESDE)).localeCompare(String(toISO(a.DESDE))));
+const agEqOf=x=>x.SERIE?D.equipos.find(e=>String(e.serie).toUpperCase()===String(x.SERIE).toUpperCase()):null;
+const agKit=x=>{const e=agEqOf(x);return (e&&e.kit)||x.KIT||''};
+const agVer=k=>{const p=String(k||'').split(' | ');return p[1]?(/^\d+$/.test(p[1])?'Bobcat '+p[1]:p[1]):''};
+function agTotals(){const t={};let sin=0,n=0;
+ (D.agEq||[]).forEach(x=>{n++;const k=agKit(x);const L=k?D.consumibles.filter(c=>c.kit===k):[];if(!L.length){sin++;return}
+  L.forEach(c=>{const cd=String(c.codigo||'').trim();if(!cd)return;const o=t[cd]||(t[cd]={c:cd,d:c.descripcion||'',q:0});o.q+=qnum(c.cantidad)})});
+ return{L:Object.values(t).sort((a,b)=>a.c.localeCompare(b.c,'es',{numeric:true})),sin,n}}
 function agList(){curView='ag';curAg=null;tabsEl.hidden=true;back.hidden=false;ttl.textContent='Agenda de servicios';agRe=agList;
- const L=agSortL(D.ag||[]);
+ const L=agSortL(D.ag||[]),ne=(D.agEq||[]).length;
  v.innerHTML='<button class="pri wide" id="agnew" style="margin:4px 0 6px">+ Nueva agenda</button>'
+ +(ne?'<button class="item agtot" id="agtot"><span class="emain"><span class="en">📦 Total de consumibles</span><span class="es">'+L.length+(L.length===1?' agenda':' agendas')+' · '+ne+(ne===1?' equipo':' equipos')+'</span></span><span class="ego">›</span></button>':'')
  +(L.length?'<div class="csect">Agendas<span>'+L.length+'</span></div>'+L.map(a=>{const it=agItems(a.ID);
    return '<button class="item" data-agid="'+esc(a.ID)+'"><span class="badge adate">'+esc(String(a.DESDE||'').slice(0,5))+'</span><span class="emain"><span class="en">'+esc(a.NOMBRE||'Agenda')+'</span><span class="ec">'+esc(a.DESDE||'')+(a.HASTA?' al '+esc(a.HASTA):'')+'</span><span class="es">'+it.length+(it.length===1?' equipo':' equipos')+'</span></span><span class="ego">›</span></button>'}).join('')
   :'<div class="warn" style="margin-top:14px">Todavía no hay agendas. Tocá <b>+ Nueva agenda</b> para empezar.</div>');
- v.scrollTop=0;document.getElementById('agnew').onclick=()=>agGo(()=>agForm(null))}
+ v.scrollTop=0;document.getElementById('agnew').onclick=()=>agGo(()=>agForm(null));
+ const bt=document.getElementById('agtot');if(bt)bt.onclick=()=>agGo(agTotal)}
+function agTotal(){curView='agtot';back.hidden=false;ttl.textContent='Total de consumibles';agRe=agTotal;
+ const r=agTotals();
+ v.innerHTML='<div class="note" style="margin:4px 2px 10px">Suma de los kits completos de los '+r.n+' equipos de todas las agendas.</div>'
+ +(r.sin?'<div class="warn">'+r.sin+(r.sin===1?' equipo no tiene':' equipos no tienen')+' kit asignado y no suma'+(r.sin===1?'':'n')+'.</div>':'')
+ +(r.L.length?'<div class="kv agq">'+r.L.map(o=>'<div><span><b class="agc">'+esc(o.c)+'</b><small>'+esc(o.d)+'</small></span><b>'+fmtQ(o.q)+'</b></div>').join('')+'</div>':'<div class="warn">No hay consumibles para sumar.</div>');
+ v.scrollTop=0}
 function agForm(a){curView='agform';back.hidden=false;ttl.textContent=a?'Editar agenda':'Nueva agenda';agRe=()=>agForm(a);
  v.innerHTML='<div class="frm eqf"><label>Nombre (opcional)<input name="nom" value="'+esc(a&&a.NOMBRE||'')+'" autocomplete="off" placeholder="Ej: DPV Corrientes"></label>'
  +'<label>Desde *<input type="date" name="des" value="'+esc(a?toISO(a.DESDE):toISO(hoyS()))+'"></label>'
@@ -790,27 +811,50 @@ function agForm(a){curView='agform';back.hidden=false;ttl.textContent=a?'Editar 
   if(!o.DESDE){q('des').focus();return}if(!o.HASTA){q('has').focus();return}
   if(toISO(o.HASTA)<toISO(o.DESDE)){show('La fecha "hasta" es anterior a "desde"',true);setTimeout(hide,3500);return}
   call('saveAgenda',[o],()=>{if(a)stack.pop();agDetail(o.ID)})}}
+const agOpen={};
 function agDetail(id){const a=agOf(id);if(!a){agList();return}curAg=id;curView='agdet';back.hidden=false;ttl.textContent=a.NOMBRE||'Agenda';agRe=()=>agDetail(id);
- const it=agItems(id).map(x=>({x,h:hnum(x.HORAS)})).map(o=>Object.assign(o,{s:isFinite(o.h)?agSvc(o.h):null})).sort((p,q)=>(p.s?p.s.f:1e9)-(q.s?q.s.f:1e9));
+ const it=agItems(id).map(x=>{const e=agEqOf(x),h=hnum(x.HORAS),k=agKit(x);return{x,e,h,k,s:isFinite(h)?agSvc(h):null,m:(e&&e.modelo)||x.MODELO||'Equipo',ver:agVer(k)}});
+ const G={};it.forEach(o=>{const g=o.m+' · '+(o.ver||'Sin kit');(G[g]=G[g]||[]).push(o)});
+ const gk=Object.keys(G).sort((p,q)=>p.localeCompare(q,'es',{numeric:true}));
  v.innerHTML='<div class="kv">'+(a.NOMBRE?'<div><span>Nombre</span><b>'+esc(a.NOMBRE)+'</b></div>':'')+'<div><span>Desde</span><b>'+esc(a.DESDE||'')+'</b></div><div><span>Hasta</span><b>'+esc(a.HASTA||'')+'</b></div></div>'
- +'<button class="pri wide" id="agadd">+ Agregar equipo</button>'
+ +'<div class="row"><button class="pri" id="agpick">+ De mis equipos</button><button class="pri" id="agadd">+ Manual</button></div>'
  +'<div class="csect">Equipos<span>'+it.length+'</span></div>'
- +(it.length?it.map(({x,h,s})=>'<button class="item" data-agit="'+esc(x.ID)+'"><span class="emain"><span class="en">'+esc(x.MODELO||'Equipo')+(x.INTERNO?'<small class="amod"> '+esc(x.INTERNO)+'</small>':'')+'</span>'
-   +(x.CLIENTE?'<span class="ec">'+esc(x.CLIENTE)+'</span>':'')
+ +(it.length?gk.map(g=>{const L=G[g].sort((p,q)=>(p.s?p.s.f:1e9)-(q.s?q.s.f:1e9)),op=agOpen[id+g]!==false;
+   return '<div class="aggrp"><button class="aggh" data-agg="'+esc(g)+'"><span>'+esc(g)+' <small>('+L.length+')</small></span><span>'+(op?'▾':'▸')+'</span></button>'
+   +(op?L.map(({x,e,h,s})=>'<button class="item" data-agit="'+esc(x.ID)+'"><span class="emain"><span class="en">'+((x.INTERNO||(e&&e.interno))?esc(x.INTERNO||e.interno)+(x.SERIE?'<small class="amod"> Serie '+esc(x.SERIE)+'</small>':''):(x.SERIE?'Serie '+esc(x.SERIE):'Sin serie'))+'</span>'
+   +((x.CLIENTE||(e&&e.cliente))?'<span class="ec">'+esc(x.CLIENTE||e.cliente)+'</span>':'')
    +'<span class="es">Horas actuales: '+(isFinite(h)?fmtH(h)+' h':'sin cargar')+'</span>'
    +(s?'<span class="etag ok">Servicio '+s.t+' h · faltan '+fmtH(s.f)+' h</span>':'')
-   +'</span><span class="ego">›</span></button>').join('')
+   +'</span><span class="ego">›</span></button>').join(''):'')+'</div>'}).join('')
   :'<div class="warn">Todavía no agregaste equipos.</div>')
  +'<div class="row" style="margin-top:16px"><button class="sec" id="aged">✎ Editar fechas</button><button class="sec danger" id="agdel">🗑 Borrar</button></div>';
  v.scrollTop=0;const $=i=>document.getElementById(i);
+ v.querySelectorAll('[data-agg]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=id+b.dataset.agg;agOpen[k]=agOpen[k]===false;const y=v.scrollTop;agDetail(id);v.scrollTop=y});
+ $('agpick').onclick=()=>agGo(()=>agPick(id));
  $('agadd').onclick=()=>agGo(()=>agItem(id,null));
  $('aged').onclick=()=>agGo(()=>agForm(a));
  $('agdel').onclick=()=>confirmBox('¿Borrar esta agenda?','<b>'+esc(a.NOMBRE||'Agenda')+' · '+esc(a.DESDE||'')+' al '+esc(a.HASTA||'')+'</b><br>'+it.length+' equipos. No se puede deshacer.','Borrar',()=>call('deleteAgenda',[id],()=>{const f=stack.pop();if(f)f();else agList()},'Borrando…'))}
+function agPick(id){curView='agpick';ttl.textContent='Agregar de mis equipos';agRe=()=>agPick(id);
+ const ya=new Set(agItems(id).filter(x=>x.SERIE).map(x=>String(x.SERIE).toUpperCase()));const sel=new Map();let qq='';
+ const pool=D.equipos.filter(e=>e.serie&&!ya.has(String(e.serie).toUpperCase())).sort((a,b)=>String(a.cliente||'').localeCompare(String(b.cliente||''),'es')||String(a.modelo||'').localeCompare(String(b.modelo||''),'es',{numeric:true}));
+ const draw=()=>{const t=nrm(qq).split(' ').filter(Boolean),L=pool.filter(e=>{const z=nrm([e.interno,e.modelo,e.cliente,e.marca,e.serie,e.kit].join(' '));return t.every(w=>z.includes(w))});
+  document.getElementById('apl').innerHTML=L.length?L.map(e=>{const k=e.serie,on=sel.has(k);return '<div class="item apk'+(on?' on':'')+'"><label class="agpl"><input type="checkbox" data-pk="'+esc(k)+'"'+(on?' checked':'')+'><span class="emain"><span class="en">'+esc(e.modelo||'')+'<small class="amod"> '+esc(agVer(e.kit)||'sin kit')+'</small></span><span class="ec">'+esc([e.interno,'Serie '+e.serie].filter(Boolean).join(' · '))+'</span><span class="es">'+esc(e.cliente||'Sin cliente')+'</span></span></label>'
+   +(on?'<input class="aghr" data-ph="'+esc(k)+'" inputmode="numeric" placeholder="Horas" value="'+esc(sel.get(k))+'">':'')+'</div>'}).join(''):'<div class="warn">No hay equipos que coincidan.</div>';
+  document.getElementById('apadd').textContent=sel.size?'Agregar '+sel.size+(sel.size===1?' equipo':' equipos'):'Marcá los equipos';
+  document.querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{c.checked?sel.set(c.dataset.pk,''):sel.delete(c.dataset.pk);draw();const h=document.querySelector('[data-ph="'+CSS.escape(c.dataset.pk)+'"]');if(h)h.focus()});
+  document.querySelectorAll('[data-ph]').forEach(c=>c.oninput=()=>sel.set(c.dataset.ph,c.value))};
+ v.innerHTML='<input id="aq" type="search" placeholder="Buscar cliente, modelo, interno o serie" autocomplete="off"><div id="apl"></div><div class="asticky"><button class="pri wide" id="apadd"></button></div>';
+ v.scrollTop=0;const qi=document.getElementById('aq');qi.oninput=()=>{qq=qi.value;draw()};draw();
+ document.getElementById('apadd').onclick=()=>{if(!sel.size){qi.focus();return}
+  const items=[...sel].map(([k,h])=>{const e=D.equipos.find(x=>x.serie===k);return {ID:audId(),MODELO:e.modelo,CLIENTE:e.cliente||'',INTERNO:e.interno||'',SERIE:e.serie,KIT:e.kit||'',HORAS:String(h||'').trim()}});
+  call('addAgEqs',[id,items],()=>{stack.pop();agDetail(id)})}}
 function agItem(aid,iid){const x=iid?(D.agEq||[]).find(z=>z.ID===iid):null;if(iid&&!x){agDetail(aid);return}
  curView='agitem';back.hidden=false;ttl.textContent=x?'Editar equipo':'Agregar equipo';agRe=()=>agItem(aid,iid);
+ const ln=x&&x.SERIE,e=x?agEqOf(x):null;
  const uniq=L=>[...new Set(L.filter(Boolean).map(z=>String(z).trim()))].sort((p,q)=>p.localeCompare(q,'es',{numeric:true}));
  const mods=uniq(D.equipos.map(e=>e.modelo)),clis=uniq(D.equipos.map(e=>e.cliente));
- v.innerHTML='<div class="frm eqf"><label>Modelo *<input name="mod" list="agml" value="'+esc(x&&x.MODELO||'')+'" autocomplete="off" placeholder="Ej: 936, SY215C, SW956K"><datalist id="agml">'+mods.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist></label>'
+ v.innerHTML=(ln?'<div class="kv"><div><span>Modelo</span><b>'+esc((e&&e.modelo)||x.MODELO)+'</b></div><div><span>Serie</span><b>'+esc(x.SERIE)+'</b></div><div><span>Kit</span><b>'+esc(agKit(x)||'Sin kit')+'</b></div></div>':'')
+ +'<div class="frm eqf">'+(ln?'':'<label>Modelo *<input name="mod" list="agml" value="'+esc(x&&x.MODELO||'')+'" autocomplete="off" placeholder="Ej: 936, SY215C, SW956K"><datalist id="agml">'+mods.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist></label>')
  +'<label>Cliente u obra (opcional)<input name="cli" list="agcl" value="'+esc(x&&x.CLIENTE||'')+'" autocomplete="off" placeholder="Ej: Agramin"><datalist id="agcl">'+clis.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist></label>'
  +'<label>Interno (opcional)<input name="int" value="'+esc(x&&x.INTERNO||'')+'" autocomplete="off"></label>'
  +'<label>Horas actuales *<input name="hor" inputmode="numeric" value="'+esc(x&&x.HORAS||'')+'" placeholder="Ej: 850"></label>'
@@ -821,10 +865,10 @@ function agItem(aid,iid){const x=iid?(D.agEq||[]).find(z=>z.ID===iid):null;if(ii
  const pv=()=>{const h=hnum(q('hor').value),el=document.getElementById('agprev');if(!isFinite(h)){el.textContent='';return}const s=agSvc(h);el.innerHTML='<span class="etag ok" style="display:inline-block;line-height:1.5">Próximo: servicio '+s.t+' h (a las '+fmtH(s.a)+' h) · faltan '+fmtH(s.f)+' h</span>'};
  q('hor').addEventListener('input',pv);pv();
  document.getElementById('aican').onclick=()=>back.click();
- document.getElementById('aiok').onclick=()=>{const o={ID:x?x.ID:audId(),AGENDA:aid,MODELO:q('mod').value.trim(),CLIENTE:q('cli').value.trim(),INTERNO:q('int').value.trim(),HORAS:q('hor').value.trim()};
+ document.getElementById('aiok').onclick=()=>{const o={ID:x?x.ID:audId(),AGENDA:aid,MODELO:ln?x.MODELO:q('mod').value.trim(),CLIENTE:q('cli').value.trim(),INTERNO:q('int').value.trim(),HORAS:q('hor').value.trim(),SERIE:x?x.SERIE||'':'',KIT:x?x.KIT||'':''};
   if(!o.MODELO){q('mod').focus();return}if(!isFinite(hnum(o.HORAS))){q('hor').focus();return}
   call('saveAgEq',[o],()=>{stack.pop();agDetail(aid)})};
- if(x)document.getElementById('aidel').onclick=()=>confirmBox('¿Quitar '+esc(x.MODELO)+' de la agenda?','Se borran sus horas de esta agenda.','Quitar',()=>call('delAgEq',[iid],()=>{stack.pop();agDetail(aid)}))}
+ if(x)document.getElementById('aidel').onclick=()=>confirmBox('¿Quitar '+esc(x.INTERNO||x.SERIE||x.MODELO)+' de la agenda?','Se borran sus horas de esta agenda.','Quitar',()=>call('delAgEq',[iid],()=>{stack.pop();agDetail(aid)}))}
 v.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.id==='audbtn'){stack=[];brand=null;inMarcas=false;audList();return}
  if(b.id==='mrcbtn'){stack=[];inMarcas=true;marcas();return}
