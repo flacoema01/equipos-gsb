@@ -575,8 +575,8 @@ const SVCS=[50,250,500,750,1000];
 function svcLvl(d){d=String(d||'').toUpperCase();
  if(/CORREA/.test(d))return 1000;
  if(/ACEITE.*MOTOR|FILTRO DE ACEITE|OIL FILTER/.test(d)&&!/HIDRA/.test(d))return 50;
- if(/(FILTRO|ELEMENTO).*(CABINA|ACONDICIONADO)/.test(d))return 500;
- if(/AIRE (PRIMARIO|SECUNDARIO)|COMBUSTIBLE|SEPARADOR (DE )?AGUA/.test(d))return 250;
+ if(/(FILTRO|ELEMENTO).*(CABINA|ACONDICIONADO|CALEFACCI)/.test(d))return 500;
+ if(/(FILTRO|ELEMENTO).*AIRE/.test(d)||/COMBUSTIBLE|SEPARADOR (DE )?AGUA|\bGAS\b/.test(d))return 250;
  if(/TRANSMISI|ATF/.test(d))return 500;
  return 1000}
 const inSvc=(c,s)=>s>=1000||svcLvl(c.descripcion)<=(s===750?250:s);
