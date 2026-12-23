@@ -214,6 +214,7 @@ html,body{height:100%}body{overflow:hidden}
 .aggrp{border:2px solid #c4122f;border-radius:14px;padding:2px 10px 10px;margin-top:10px}.aggh{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:inherit;font:inherit;font-weight:800;font-size:16px;padding:10px 2px 2px;cursor:pointer}.aggh small{font-weight:400;color:var(--mut)}
 .agq span{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.agq small{font-size:12px;color:var(--mut)}.agc{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;color:var(--ink)!important}.agq div>b{font-size:17px;white-space:nowrap}
 .agpl{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer}.apk input.aghr{width:100px!important;height:40px!important;flex:none;font-size:15px;padding:8px;border-radius:10px;appearance:auto;accent-color:auto}.agtot{border:2px solid #f5b800}
+.svch{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.svch button{font:inherit;font-weight:700;font-size:15px;padding:9px 0;border-radius:10px;border:1.5px solid light-dark(#c9c4b8,#3a3d43);background:light-dark(#fff,#1b1d21);color:inherit;cursor:pointer}.svch button.on{background:#f5b800;border-color:#f5b800;color:#1a1200}
 </style></head><body>
 <div class="scr">
 <div class="top"><div class="nav1"><button class="back" id="back" hidden aria-label="Volver">← <span class="bk">Volver</span></button><button class="home" id="home" aria-label="Ir al inicio" title="Inicio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button></div><b id="ttl">Equipos y servicios</b><button class="rel" id="reload" aria-label="Actualizar">↻</button></div>
@@ -569,10 +570,22 @@ function kits(){curView='kits';
  const kc=(a,b)=>{const[ma,va]=String(a).split(' | '),[mb,vb]=String(b).split(' | ');return ma.localeCompare(mb,'es',{numeric:true,sensitivity:'base'})||String(va||'').localeCompare(String(vb||''),'es',{numeric:true})};const ks=[...new Set(D.consumibles.filter(c=>c.marca===brand).map(c=>c.kit).filter(Boolean))].sort(kc);
  v.innerHTML='<button class="sec wide" id="addkit" style="margin:4px 0 12px">+ Nuevo kit</button>'+(ks.length?ks.map(k=>{const n=D.equipos.filter(e=>e.kit===k).length;return '<button class="item" data-k="'+esc(k)+'"><span class="badge">'+esc(k.split(' | ')[1]||'')+'</span><span><div class="t">'+esc(k)+'</div><div class="s">'+kitItems(k).length+' consumibles · '+n+' equipos</div></span></button>'}).join(''):'<div class="warn">Todavía no hay kits cargados para '+esc(bname(brand))+'.</div>');
  document.getElementById('addkit').addEventListener('click',()=>{stack.push(kits);kitForm(null)})}
-let curKit=null;
-function kitDetail(k){curView='kit';curKit=k;ttl.textContent=k;back.hidden=false;
- const eqs=D.equipos.filter(e=>e.kit===k),it=kitItems(k);
- v.innerHTML='<button class="sec wide" id="edkit" style="margin:4px 0 12px">✎ Editar kit</button>'+(it.length?grpd(it,c=>itemCard(c)):'<div class="warn">No hay consumibles cargados.</div>')+'<h3>Equipos con este kit</h3>'+eqs.map(eqRow).join('');v.scrollTop=0;
+let curKit=null,kitSvc=1000;
+const SVCS=[50,250,500,750,1000];
+function svcLvl(d){d=String(d||'').toUpperCase();
+ if(/CORREA/.test(d))return 1000;
+ if(/ACEITE.*MOTOR|FILTRO DE ACEITE|OIL FILTER/.test(d)&&!/HIDRA/.test(d))return 50;
+ if(/(FILTRO|ELEMENTO).*(CABINA|ACONDICIONADO)/.test(d))return 500;
+ if(/AIRE (PRIMARIO|SECUNDARIO)|COMBUSTIBLE|SEPARADOR (DE )?AGUA/.test(d))return 250;
+ if(/TRANSMISI|ATF/.test(d))return 500;
+ return 1000}
+const inSvc=(c,s)=>s>=1000||svcLvl(c.descripcion)<=(s===750?250:s);
+function kitDetail(k,keep){curView='kit';curKit=k;ttl.textContent=k;back.hidden=false;
+ const y=v.scrollTop,eqs=D.equipos.filter(e=>e.kit===k),all=kitItems(k),it=all.filter(c=>inSvc(c,kitSvc));
+ v.innerHTML='<button class="sec wide" id="edkit" style="margin:4px 0 10px">✎ Editar kit</button>'
+ +(all.length?'<div class="svch">'+SVCS.map(s=>'<button class="'+(s===kitSvc?'on':'')+'" data-svc="'+s+'">'+s+'</button>').join('')+'</div><p class="note" style="margin:6px 2px 8px">Servicio de '+kitSvc+' h · '+it.length+(it.length===1?' repuesto':' repuestos')+'</p>':'')
+ +(it.length?grpd(it,c=>itemCard(c)):'<div class="warn">'+(all.length?'Este kit no tiene repuestos para el servicio de '+kitSvc+' h.':'No hay consumibles cargados.')+'</div>')+'<h3>Equipos con este kit</h3>'+eqs.map(eqRow).join('');v.scrollTop=keep?y:0;
+ v.querySelectorAll('[data-svc]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();kitSvc=+b.dataset.svc;kitDetail(k,true)}));
  document.getElementById('edkit').addEventListener('click',()=>{stack.push(()=>kitDetail(k));kitForm(k)})}
 const svOpts=b=>b==='BOBCAT'?Array.from({length:12},(_,i)=>'Bobcat '+(i+1)):['V1','V2','V3','V4','V5','V6'];
 const kitName=(modelo,ver)=>brand==='BOBCAT'?'BOBCAT | '+String(ver).replace(/\D/g,''):mkey({modelo})+' | '+ver;
@@ -776,13 +789,13 @@ const qnum=x=>{const n=parseFloat(String(x||'').replace(',','.'));return isFinit
 const fmtH=n=>Math.round(n).toLocaleString('es-AR');
 const fmtQ=n=>(Math.round(n*100)/100).toLocaleString('es-AR');
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'');
-function agSvc(h){const n=Math.floor(h/250)*250+250;const t=n%1000===0?1000:n%500===0?500:n%1000===250?250:750;return{t,a:n,f:n-h}}
+function agSvc(h){if(h<50)return{t:50,a:50,f:50-h};const n=Math.floor(h/250)*250+250;const t=n%1000===0?1000:n%500===0?500:n%1000===250?250:750;return{t,a:n,f:n-h}}
 const agSortL=L=>L.slice().sort((a,b)=>String(toISO(b.DESDE)).localeCompare(String(toISO(a.DESDE))));
 const agEqOf=x=>x.SERIE?D.equipos.find(e=>String(e.serie).toUpperCase()===String(x.SERIE).toUpperCase()):null;
 const agKit=x=>{const e=agEqOf(x);return (e&&e.kit)||x.KIT||''};
 const agVer=k=>{const p=String(k||'').split(' | ');return p[1]?(/^\d+$/.test(p[1])?'Bobcat '+p[1]:p[1]):''};
 function agTotals(){const t={};let sin=0,n=0;
- (D.agEq||[]).forEach(x=>{n++;const k=agKit(x);const L=k?D.consumibles.filter(c=>c.kit===k):[];if(!L.length){sin++;return}
+ (D.agEq||[]).forEach(x=>{n++;const k=agKit(x),h=hnum(x.HORAS),sv=isFinite(h)?agSvc(h).t:1000;const L=k?D.consumibles.filter(c=>c.kit===k&&inSvc(c,sv)):[];if(!(k&&D.consumibles.some(c=>c.kit===k))){sin++;return}
   L.forEach(c=>{const cd=String(c.codigo||'').trim();if(!cd)return;const o=t[cd]||(t[cd]={c:cd,d:c.descripcion||'',q:0});o.q+=qnum(c.cantidad)})});
  return{L:Object.values(t).sort((a,b)=>a.c.localeCompare(b.c,'es',{numeric:true})),sin,n}}
 function agList(){curView='ag';curAg=null;tabsEl.hidden=true;back.hidden=false;ttl.textContent='Agenda de servicios';agRe=agList;
@@ -796,7 +809,7 @@ function agList(){curView='ag';curAg=null;tabsEl.hidden=true;back.hidden=false;t
  const bt=document.getElementById('agtot');if(bt)bt.onclick=()=>agGo(agTotal)}
 function agTotal(){curView='agtot';back.hidden=false;ttl.textContent='Total de consumibles';agRe=agTotal;
  const r=agTotals();
- v.innerHTML='<div class="note" style="margin:4px 2px 10px">Suma de los kits completos de los '+r.n+' equipos de todas las agendas.</div>'
+ v.innerHTML='<div class="note" style="margin:4px 2px 10px">Suma de los repuestos del próximo servicio de cada uno de los '+r.n+' equipos de todas las agendas (sin horas cargadas: kit completo).</div>'
  +(r.sin?'<div class="warn">'+r.sin+(r.sin===1?' equipo no tiene':' equipos no tienen')+' kit asignado y no suma'+(r.sin===1?'':'n')+'.</div>':'')
  +(r.L.length?'<div class="kv agq">'+r.L.map(o=>'<div><span><b class="agc">'+esc(o.c)+'</b><small>'+esc(o.d)+'</small></span><b>'+fmtQ(o.q)+'</b></div>').join('')+'</div>':'<div class="warn">No hay consumibles para sumar.</div>');
  v.scrollTop=0}
